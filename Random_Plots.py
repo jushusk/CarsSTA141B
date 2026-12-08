@@ -98,14 +98,11 @@ plt.close()
 
 get_ipython().run_line_magic('matplotlib', 'inline')
 
-# Change the default theme to "whitegrid"
-sns.set_theme(style = 'white', palette = 'pastel')  # dark/white/whitegrid/darkgrid/ticks, ... palette = Set2, crest, tab10
-# find more colors:
-# https://seaborn.pydata.org/generated/seaborn.color_palette.html#seaborn.color_palette
-# and the theme:
-# https://seaborn.pydata.org/generated/seaborn.set_theme.html
 
-# Creating a scatter plot
+sns.set_theme(style = 'white', palette = 'pastel')  
+
+
+
 plot = sns.scatterplot(
     data=full_data,
     x="new_accidents",
@@ -114,12 +111,12 @@ plot = sns.scatterplot(
     style="Area"
 )
 
-# Customizing the plot
+
 plot.set_title("Accidents vs. Price")
 plot.set_xlabel("Have Accidents")
 plot.set_ylabel("Price")
 
-# Display the plot
+
 plt.show()
 
 
