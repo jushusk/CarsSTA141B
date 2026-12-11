@@ -16,7 +16,7 @@ with sqlite3.connect("/home/justinhuskins/Desktop/STA141BWork/CarsProject/test_d
     df.to_sql(name="cars",con=conn,if_exists="replace",index=False)
 
     time.sleep(0.2)
-    #replace the 6 in range(2,6) with response.json()["total"]//20 +1 for complete amount of listings
+    #replace the 6 in range(2,6) with response.json()["total"]//20 +1 for cpytomplete amount of listings
     for i in range(2,6):
         #this is the other response variable to change
         response = requests.get("https://api.auto.dev/listings",params={'retailListing.state':"CA",'limit':20,"sort":"year","make":"Toyota","includes":"total","zip":"95822","distance":"25","page":i},headers={'Authorization': 'Bearer insert key here'})

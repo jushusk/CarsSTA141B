@@ -5,25 +5,37 @@ import sqlite3
 import time
 
 
-with sqlite3.connect("/home/justinhuskins/Desktop/STA141BWork/CarsProject/Cars_Data.db") as conn:
-    response1 = requests.get("https://api.auto.dev/listings",params={'retailListing.state':"CA",'limit':20,"sort":"year","make":"Toyota","includes":"total","zip":"90027","distance":"25","page":"1","vehicle.type":"Sedan","vehicle.year":list(range(2020,2028))},headers={'Authorization': 'Bearer sk_ad_5Hp_OSU4ciiV4Z4qm8guyOJL'})
+max_requests = 600
+request_total = 0
 
-    df = pd.json_normalize(response1.json()["data"])
+paramaters = {'retailListing.state':"CA",'limit':35,"sort":"year","make":"Toyota","includes":"total","zip":"90027","distance":"25","page":"1","vehicle.type":"Sedan","vehicle.year":list(range(2020,2028))}
+key = {'Authorization': 'Bearer sk_ad_ZlBeYfqqKsemIXMNq1CImVp_'}
+
+with sqlite3.connect("Cars_Data.db") as conn:
+    response = requests.get("https://api.auto.dev/listings",params=paramaters,headers=key)
+
+    next_request = response.json()["links"]["next"]
+
+    df = pd.json_normalize(response.json()["data"])
     df = df.drop(columns = "location")
+
 
     df.to_sql(name="carsLA",con=conn,if_exists="replace",index=False)
 
-    time.sleep(0.2)
-    for i in range(2,response1.json()["total"]//20 + 2):
+    request_total += 1
+    time.sleep(0.25)
+    while next_request is not None and request_total <= max_requests:
         
-        response = requests.get("https://api.auto.dev/listings",params={'retailListing.state':"CA",'limit':20,"sort":"year","make":"Toyota","includes":"total","zip":"90027","distance":"25","page":i,"vehicle.type":"Sedan","vehicle.year":list(range(2020,2028))},headers={'Authorization': 'Bearer sk_ad_5Hp_OSU4ciiV4Z4qm8guyOJL'})
+        response = requests.get(next_request, headers=key)
+        next_request = response.json()["links"]["next"]
         df = pd.json_normalize(response.json()["data"])
         df = df.drop(columns="location")
-             
+                
         df.to_sql(
                 name="carsLA",
                 con = conn,
                 if_exists="append",
                 index=False
             )
-        time.sleep(0.2)
+        request_total += 1
+        time.sleep(0.25)
