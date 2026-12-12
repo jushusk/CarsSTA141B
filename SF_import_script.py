@@ -4,15 +4,20 @@ import json
 import sqlite3
 import time
 
-
+#max requests to ensure we don't go over the available API credits
 max_requests = 600
 request_total = 0
 
 paramaters = {'retailListing.state':"CA",'limit':35,"sort":"year","make":"Toyota","includes":"total","zip":"94102","distance":"25","page":"1","vehicle.type":"Sedan","vehicle.year":list(range(2020,2028))}
+
+#replace with new key if you want to do a new search, this is expired
+
 key = {'Authorization': 'Bearer sk_ad_U-W2e1zDufdaeQClvsfdpI80'}
 
 with sqlite3.connect("Cars_Data.db") as conn:
     response = requests.get("https://api.auto.dev/listings",params=paramaters,headers=key)
+
+    #read Auto.dev API key for more info, but this is how we get to the next page
 
     next_request = response.json()["links"]["next"]
 
@@ -23,6 +28,9 @@ with sqlite3.connect("Cars_Data.db") as conn:
     df.to_sql(name="carsSF",con=conn,if_exists="replace",index=False)
 
     request_total += 1
+
+    #time.sleep keeps us from getting blocked
+
     time.sleep(0.25)
     while next_request is not None and request_total <= max_requests:
         
